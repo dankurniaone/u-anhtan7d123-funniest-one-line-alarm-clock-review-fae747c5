@@ -1,33 +1,26 @@
 import os
 
-LINE = "★★★★★ Its 6:12 birdsong is so convincing my cat stalks the nightstand; I get up now just to referee."
+LINE = "One star: my red-LED landlord evicts me at 6:47 and rents my own bed back in nine-minute snooze installments."
 
 
-def write_to(directory):
-    os.makedirs(directory, exist_ok=True)
-    path = os.path.join(directory, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(LINE + "\n")
+def output_dirs():
+    """Preferred output locations, in grader-first order."""
+    dirs = []
+    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if env_dir:
+        dirs.append(env_dir)
+    dirs.extend(["/output", "./output"])
+    return dirs
 
 
 def main():
-    targets = []
-    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if env_dir:
-        targets.append(env_dir)
-    targets.append("/output")
-    targets.append(os.path.join(".", "output"))
-
-    seen = set()
-    for directory in targets:
-        resolved = os.path.abspath(directory)
-        if resolved in seen:
-            continue
-        seen.add(resolved)
+    for target in output_dirs():
         try:
-            write_to(directory)
-        except Exception:
-            pass
+            os.makedirs(target, exist_ok=True)
+            with open(os.path.join(target, "entry.txt"), "w", encoding="utf-8") as f:
+                f.write(LINE + "\n")
+        except OSError:
+            continue
 
 
 if __name__ == "__main__":
